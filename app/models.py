@@ -3,7 +3,7 @@ from enum import Enum
 from bson import ObjectId
 from datetime import datetime, timezone
 from bson.errors import InvalidId
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, WithJsonSchema
 from pydantic_core import core_schema
 
 class ProcessingStatus(str, Enum):
@@ -44,10 +44,16 @@ class PyObjectId(ObjectId):
             )
         )
 
+# Pydantic also needs to generate a JSON Schema describing the type.
+PyObjectIdAnnotation = Annotated[
+    PyObjectId,
+    WithJsonSchema({"type": "string"})
+]
+
 
 
 class Document(BaseModel):
-    document_id: PyObjectId | None = None
+    document_id: PyObjectIdAnnotation | None = None
     filename: NonEmptyString
     local_filepath: NonEmptyString
     status: ProcessingStatus = ProcessingStatus.PENDING
@@ -56,16 +62,16 @@ class Document(BaseModel):
 
 
 class TextChunk(BaseModel):
-    chunk_id: PyObjectId | None = None
-    document_id: PyObjectId
+    chunk_id: PyObjectIdAnnotation | None = None
+    document_id: PyObjectIdAnnotation
     chunk_index: int = Field(ge=0)
     text: NonEmptyString
 
 
 
 class ExtractionRun(BaseModel):
-    run_id: PyObjectId | None = None
-    document_id: PyObjectId
+    run_id: PyObjectIdAnnotation | None = None
+    document_id: PyObjectIdAnnotation
     model: NonEmptyString
     prompt: str | None = None
     status: ProcessingStatus = ProcessingStatus.PENDING
@@ -75,24 +81,24 @@ class ExtractionRun(BaseModel):
 
 
 class ConceptCandidate(BaseModel):
-    candidate_id: PyObjectId | None = None
+    candidate_id: PyObjectIdAnnotation | None = None
     title: NonEmptyString
     content: str | None = None
-    run_id: PyObjectId
+    run_id: PyObjectIdAnnotation
 
 
 
 class PredicateCandidate(BaseModel):
-    predicate_id: PyObjectId | None = None
+    predicate_id: PyObjectIdAnnotation | None = None
     name: str | None = None
     bidirectional: bool = True
-    run_id: PyObjectId
+    run_id: PyObjectIdAnnotation
 
 
 
 class RelationshipCandidate(BaseModel):
     relationship_id: PyObjectId | None = None
-    subject_id: PyObjectId
-    predicate_id: PyObjectId
-    object_id: PyObjectId
-    run_id: PyObjectId
+    subject_id: PyObjectIdAnnotation
+    predicate_id: PyObjectIdAnnotation
+    object_id: PyObjectIdAnnotation
+    run_id: PyObjectIdAnnotation

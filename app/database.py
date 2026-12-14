@@ -6,7 +6,7 @@ def create_client(settings: Settings | None = None) -> MongoClient:
     if settings is None:
         settings = Settings()
 
-    return MongoClient(settings.mongodb_uri)
+    return MongoClient(settings.mongodb_uri, tz_aware=True)
 
 
 

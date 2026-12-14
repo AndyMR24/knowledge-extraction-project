@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
 from pymongo.database import Database
+from app.config import Settings
 from app.main import app
 
 def test_app_instance():
@@ -27,8 +28,6 @@ def test_lifespan():
         assert isinstance(app.state.mongo_client, MongoClient)
         assert isinstance(app.state.database, Database)
 
-
-
 def test_lifespan_closes_client():
     mock_client = MagicMock()
 
@@ -38,3 +37,13 @@ def test_lifespan_closes_client():
             pass
 
     mock_client.close.assert_called_once()
+
+def test_lifespan_creates_documents_directory(tmp_path, monkeypatch):
+    temp_dir = tmp_path / "documents"
+
+    assert not temp_dir.exists()
+
+    monkeypatch.setenv("DOCUMENTS_DIR", str(temp_dir))
+
+    with TestClient(app):
+        assert temp_dir.exists()
